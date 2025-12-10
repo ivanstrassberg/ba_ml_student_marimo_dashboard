@@ -34,16 +34,12 @@ def _():
 
     from catboost import CatBoostClassifier, Pool
     return (
-        CatBoostClassifier,
         ColumnTransformer,
         LogisticRegression,
         OneHotEncoder,
         Pipeline,
-        Pool,
-        RandomForestClassifier,
         StandardScaler,
         f1_score,
-        np,
         pd,
         precision_score,
         recall_score,
@@ -204,38 +200,29 @@ def _(mo):
 
 
 @app.cell
-def _(
-    CatBoostClassifier,
-    Pool,
-    X_test,
-    X_train,
-    categorical_cols,
-    print_metrics,
-    y_test,
-    y_train,
-):
-    cat_features = categorical_cols
+def _():
+    # cat_features = categorical_cols
 
-    train_pool = Pool(X_train, y_train, cat_features=cat_features)
-    test_pool  = Pool(X_test,  y_test,  cat_features=cat_features)
+    # train_pool = Pool(X_train, y_train, cat_features=cat_features)
+    # test_pool  = Pool(X_test,  y_test,  cat_features=cat_features)
 
-    cat_model = CatBoostClassifier(
-        depth=6,
-        learning_rate=0.1,
-        iterations=500,
-        loss_function="Logloss",
-        eval_metric="F1",
-        verbose=100,
-        random_state=42
-    )
+    # cat_model = CatBoostClassifier(
+    #     depth=6,
+    #     learning_rate=0.1,
+    #     iterations=500,
+    #     loss_function="Logloss",
+    #     eval_metric="F1",
+    #     verbose=100,
+    #     random_state=42
+    # )
 
-    cat_model.fit(train_pool, eval_set=test_pool, use_best_model=True)
+    # cat_model.fit(train_pool, eval_set=test_pool, use_best_model=True)
 
-    y_pred_cat = cat_model.predict(test_pool)
-    y_pred_cat = y_pred_cat.astype(int) 
+    # y_pred_cat = cat_model.predict(test_pool)
+    # y_pred_cat = y_pred_cat.astype(int) 
 
-    print_metrics("CatBoost", y_test, y_pred_cat)
-    return (y_pred_cat,)
+    # print_metrics("CatBoost", y_test, y_pred_cat)
+    return
 
 
 @app.cell(hide_code=True)
@@ -247,129 +234,88 @@ def _(mo):
 
 
 @app.cell
-def _(
-    ColumnTransformer,
-    OneHotEncoder,
-    Pipeline,
-    RandomForestClassifier,
-    X_test,
-    X_train,
-    categorical_cols,
-    numeric_cols,
-    print_metrics,
-    y_test,
-    y_train,
-):
-    preprocess_rf = ColumnTransformer(
-        transformers=[
-            ("num", "passthrough", numeric_cols),
-            ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_cols),
-        ]
-    )
+def _():
+    # preprocess_rf = ColumnTransformer(
+    #     transformers=[
+    #         ("num", "passthrough", numeric_cols),
+    #         ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_cols),
+    #     ]
+    # )
 
-    rf_model = Pipeline(
-        steps=[
-            ("preprocess", preprocess_rf),
-            ("model", RandomForestClassifier(
-                n_estimators=300,
-                random_state=42,
-                n_jobs=-1,
-                class_weight="balanced"  
-            )),
-        ]
-    )
+    # rf_model = Pipeline(
+    #     steps=[
+    #         ("preprocess", preprocess_rf),
+    #         ("model", RandomForestClassifier(
+    #             n_estimators=300,
+    #             random_state=42,
+    #             n_jobs=-1,
+    #             class_weight="balanced"  
+    #         )),
+    #     ]
+    # )
 
-    rf_model.fit(X_train, y_train)
+    # rf_model.fit(X_train, y_train)
 
-    y_pred_rf = rf_model.predict(X_test)
-    print_metrics("Random Forest", y_test, y_pred_rf)
-    return (y_pred_rf,)
+    # y_pred_rf = rf_model.predict(X_test)
+    # print_metrics("Random Forest", y_test, y_pred_rf)
+    return
 
 
 @app.cell
-def _(
-    f1_score,
-    precision_score,
-    recall_score,
-    y_pred_cat,
-    y_pred_lr,
-    y_pred_rf,
-    y_test,
-):
+def _(f1_score, precision_score, recall_score, y_pred_lr, y_test):
     # Logistic Regression
     precision_lr = precision_score(y_test, y_pred_lr)
     recall_lr    = recall_score(y_test, y_pred_lr)
     f1_lr        = f1_score(y_test, y_pred_lr)
 
     # CatBoost
-    precision_cat = precision_score(y_test, y_pred_cat)
-    recall_cat    = recall_score(y_test, y_pred_cat)
-    f1_cat        = f1_score(y_test, y_pred_cat)
+    # precision_cat = precision_score(y_test, y_pred_cat)
+    # recall_cat    = recall_score(y_test, y_pred_cat)
+    # f1_cat        = f1_score(y_test, y_pred_cat)
 
-    # Random Forest
-    precision_rf = precision_score(y_test, y_pred_rf)
-    recall_rf    = recall_score(y_test, y_pred_rf)
-    f1_rf        = f1_score(y_test, y_pred_rf)
-    return (
-        f1_cat,
-        f1_lr,
-        f1_rf,
-        precision_cat,
-        precision_lr,
-        precision_rf,
-        recall_cat,
-        recall_lr,
-        recall_rf,
-    )
+    # # Random Forest
+    # precision_rf = precision_score(y_test, y_pred_rf)
+    # recall_rf    = recall_score(y_test, y_pred_rf)
+    # f1_rf        = f1_score(y_test, y_pred_rf)
+    return
 
 
 @app.cell
-def _(
-    f1_cat,
-    f1_lr,
-    f1_rf,
-    pd,
-    precision_cat,
-    precision_lr,
-    precision_rf,
-    recall_cat,
-    recall_lr,
-    recall_rf,
-):
-    metrics_df = pd.DataFrame({
-        "Model": ["Logistic Regression", "CatBoost", "Random Forest"],
-        "Precision": [precision_lr, precision_cat, precision_rf],
-        "Recall":    [recall_lr, recall_cat, recall_rf],
-        "F1":        [f1_lr, f1_cat, f1_rf]
-    })
+def _():
+    # metrics_df = pd.DataFrame({
+    #     "Model": ["Logistic Regression", "CatBoost", "Random Forest"],
+    #     "Precision": [precision_lr, precision_cat, precision_rf],
+    #     "Recall":    [recall_lr, recall_cat, recall_rf],
+    #     "F1":        [f1_lr, f1_cat, f1_rf]
+    # })
 
-    metrics_df
-    return (metrics_df,)
+    # metrics_df
+    return
 
 
 @app.cell
-def _(metrics_df, np, plt):
-    models = metrics_df["Model"]
-    precision = metrics_df["Precision"]
-    recall = metrics_df["Recall"]
-    f1 = metrics_df["F1"]
+def _():
+    # models = metrics_df["Model"]
+    # precision = metrics_df["Precision"]
+    # recall = metrics_df["Recall"]
+    # f1 = metrics_df["F1"]
 
-    x = np.arange(len(models))
-    width = 0.25
+    # x = np.arange(len(models))
+    # width = 0.25
 
-    plt.figure()
+    # plt.figure()
 
-    plt.bar(x - width, precision, width, label="Precision")
-    plt.bar(x, recall, width, label="Recall")
-    plt.bar(x + width, f1, width, label="F1-score")
+    # plt.bar(x - width, precision, width, label="Precision")
+    # plt.bar(x, recall, width, label="Recall")
+    # plt.bar(x + width, f1, width, label="F1-score")
 
-    plt.xticks(x, models, rotation=15)
-    plt.ylabel("Score")
-    plt.title("Сравнение моделей по метрикам")
-    plt.legend()
+    # plt.xticks(x, models, rotation=15)
+    # plt.ylabel("Score")
+    # plt.title("Сравнение моделей по метрикам")
+    # plt.legend()
 
-    plt.tight_layout()
-    plt.show()
+    # plt.tight_layout()
+    # plt.show()
     return
 
 
@@ -401,7 +347,7 @@ def _():
     from sklearn.metrics import silhouette_score
     from sklearn.decomposition import PCA
     import matplotlib.pyplot as plt
-    return KMeans, PCA, plt, silhouette_score
+    return KMeans, PCA, plt
 
 
 @app.cell
@@ -491,22 +437,22 @@ def _(KMeans, PCA, X_prepared_1, df, k_slider, mo, numeric_cols_1, plt):
     plt.tight_layout()
 
     mo.mpl.interactive(fig)
-    return cluster_labels, cluster_summary
+    return (cluster_summary,)
 
 
 @app.cell
-def _(X_prepared_1, cluster_labels, mo, silhouette_score):
-    sil_score = silhouette_score(X_prepared_1, cluster_labels)
+def _():
+    # sil_score = silhouette_score(X_prepared_1, cluster_labels)
 
-    mo.md(f"""
-    ### 📏 Silhouette Score
-    **Silhouette Score = {sil_score:.3f}**
+    # mo.md(f"""
+    # ### 📏 Silhouette Score
+    # **Silhouette Score = {sil_score:.3f}**
 
-    Интерпретация:
-    - 0.5–1.0 → хорошие, чёткие кластеры  
-    - 0.2–0.5 → допустимые, средние  
-    - ниже 0.2 → слабая сегментация  
-    """)
+    # Интерпретация:
+    # - 0.5–1.0 → хорошие, чёткие кластеры  
+    # - 0.2–0.5 → допустимые, средние  
+    # - ниже 0.2 → слабая сегментация  
+    # """)
     return
 
 
@@ -540,15 +486,15 @@ def _(cluster_summary, df, mo):
             avg_score = cluster_data["Quiz_Score_Avg"]
             submitted = cluster_data["Assignments_Submitted"]
             progress = cluster_data["Progress_Percentage"]
-        
+
             # высокоуспевающие
             if avg_score >= 75 and submitted >= 6 and progress >= 60:
                 desc += "→ 🟢 **Высокоуспевающие студенты**: отличные оценки, активность и прогресс.\n"
-        
+
             # группа риска
             elif progress < 45 or avg_score < 65 or submitted < 4:
                 desc += "→ 🔴 **Группа риска**: низкий прогресс, мало выполненных заданий или слабые оценки.\n"
-        
+
             # средний сегмент
             else:
                 desc += "→ 🟡 **Средний сегмент**: учатся стабильно, есть потенциал роста.\n"
@@ -557,7 +503,6 @@ def _(cluster_summary, df, mo):
         descriptions.append(desc)
 
     mo.md("\n\n".join(descriptions))
-
     return
 
 
@@ -583,7 +528,6 @@ def _(mo):
     """
 
     mo.md(recommendations)
-
     return
 
 
